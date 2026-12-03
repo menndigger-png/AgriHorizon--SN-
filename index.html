@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#087443">
+<title>AgriHorizon Sénégal</title>
+<style>
+:root {
+  --green:#087443;
+  --dark:#064d30;
+  --yellow:#f5c928;
+  --light:#f3f8f4;
+  --white:#ffffff;
+}
+* {box-sizing:border-box}
+body {
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:var(--light);
+  color:#183b2b;
+}
+header {
+  background:var(--green);
+  color:white;
+  padding:16px 5%;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:12px;
+}
+.logo {font-size:24px;font-weight:bold}
+.logo span {color:var(--yellow)}
+nav {display:flex;gap:15px;flex-wrap:wrap}
+nav a {color:white;text-decoration:none;font-weight:bold}
+.hero {
+  padding:65px 7%;
+  background:linear-gradient(120deg,#075b38,#11945b);
+  color:white;
+  display:grid;
+  grid-template-columns:1.4fr 1fr;
+  gap:25px;
+  align-items:center;
+}
+.hero h1 {font-size:clamp(30px,5vw,48px);margin:0 0 15px}
+.hero p {font-size:17px;line-height:1.7}
+.hero-art {
+  background:#ffffff18;
+  border:2px solid #ffffff40;
+  border-radius:24px;
+  padding:30px;
+  text-align:center;
+  font-size:75px;
+}
+.btn {
+  display:inline-block;
+  background:var(--yellow);
+  color:#173b28;
+  padding:13px 20px;
+  border:0;
+  border-radius:9px;
+  font-weight:bold;
+  text-decoration:none;
+  cursor:pointer;
+  margin:5px 4px 5px 0;
+}
+.btn-green {background:var(--green);color:white}
+section {padding:42px 6%}
+.section-title {text-align:center;margin-bottom:25px}
+.section-title h2 {color:var(--dark);font-size:29px}
+.cards {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+  gap:18px;
+}
+.card {
+  background:white;
+  border-radius:16px;
+  padding:22px;
+  box-shadow:0 5px 18px #123b2010;
+  border-bottom:4px solid var(--yellow);
+}
+.card .emoji {font-size:35px}
+.card h3 {color:var(--green)}
+.info-bar {
+  background:#fff4c4;
+  padding:15px;
+  text-align:center;
+  font-weight:bold;
+}
+.panel {
+  max-width:700px;
+  margin:20px auto;
+  background:white;
+  border-radius:15px;
+  padding:22px;
+  box-shadow:0 4px 15px #00000010;
+}
+input,select {
+  width:100%;
+  padding:13px;
+  margin:7px 0 14px;
+  border:1px solid #ccd8ce;
+  border-radius:8px;
+  font-size:16px;
+}
+label {font-weight:bold}
+.hidden {display:none}
+footer {
+  background:var(--dark);
+  color:white;
+  text-align:center;
+  padding:28px 15px;
+}
+@media(max-width:700px) {
+  .hero {grid-template-columns:1fr;padding:40px 6%}
+  nav {gap:10px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">🌱 Agri<span>Horizon</span></div>
+  <nav>
+    <a href="#accueil">Accueil</a>
+    <a href="#services">Services</a>
+    <a href="#meteo">Météo</a>
+    <a href="#compte">Compte</a>
+    <a href="#contact">Contact</a>
+  </nav>
+</header>
+
+<div class="info-bar">
+  📅 <span id="date">Chargement...</span>
+  &nbsp; | &nbsp; 🕒 <span id="heure">Chargement...</span> (GMT)
+</div>
+
+<main>
+<section class="hero" id="accueil">
+  <div>
+    <p>🌍 Agriculture • Élevage • Agroalimentaire</p>
+    <h1>Cultivons ensemble un avenir vert.</h1>
+    <p>
+      AgriHorizon accompagne les acteurs du monde agricole
+      grâce à l'information, aux conseils et à l'apprentissage.
+      Une plateforme pensée pour le Sénégal et ouverte à l'Afrique.
+    </p>
+    <a href="#services" class="btn">Découvrir nos services</a>
+    <a href="#compte" class="btn btn-green">Créer un compte</a>
+  </div>
+  <div class="hero-art">🌾🌍🌱</div>
+</section>
+
+<section id="services">
+  <div class="section-title">
+    <h2>Bienvenue sur AgriHorizon</h2>
+    <p>Des ressources pour développer vos activités agricoles.</p>
+  </div>
+  <div class="cards">
+    <article class="card">
+      <div class="emoji">🌦️</div>
+      <h3>Météo agricole</h3>
+      <p>Consultez les conditions météorologiques des 14 régions du Sénégal.</p>
+      <a class="btn btn-green" href="#meteo">Voir la météo</a>
+    </article>
+    <article class="card">
+      <div class="emoji">🌱</div>
+      <h3>Conseils agricoles</h3>
+      <p>Des informations utiles pour mieux préparer et suivre vos cultures.</p>
+    </article>
+    <article class="card">
+      <div class="emoji">🐄</div>
+      <h3>Élevage</h3>
+      <p>Découvrez des conseils pratiques pour améliorer vos activités d'élevage.</p>
+    </article>
+    <article class="card">
+      <div class="emoji">🥭</div>
+      <h3>Agroalimentaire</h3>
+      <p>Explorez les possibilités de transformation et de valorisation des produits.</p>
+    </article>
+  </div>
+</section>
+  </main>
+  
