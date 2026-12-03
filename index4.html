@@ -1,0 +1,102 @@
+
+// CREATION DE COMPTE - DEMONSTRATION LOCALE
+function lireComptes() {
+  try {
+    return JSON.parse(localStorage.getItem("agriComptes") || "[]");
+  } catch(e) {
+    return [];
+  }
+}
+
+function afficherConnexion() {
+  document.getElementById("inscription").classList.add("hidden");
+  document.getElementById("connexion").classList.remove("hidden");
+  document.getElementById("messageCompte").textContent = "";
+}
+
+function afficherInscription() {
+  document.getElementById("connexion").classList.add("hidden");
+  document.getElementById("inscription").classList.remove("hidden");
+  document.getElementById("messageCompte").textContent = "";
+}
+
+document.getElementById("formInscription").addEventListener("submit", function(e) {
+  e.preventDefault();
+
+  const nom = document.getElementById("nom").value.trim();
+  const email = document.getElementById("email").value.trim().toLowerCase();
+  const motdepasse = document.getElementById("motdepasse").value;
+  const message = document.getElementById("messageCompte");
+
+  if (motdepasse.length < 6) {
+    message.textContent = "Le mot de passe doit contenir au moins 6 caractères.";
+    return;
+  }
+
+  const comptes = lireComptes();
+
+  if (comptes.some(c => c.email === email)) {
+    message.textContent = "Cette adresse e-mail possède déjà un compte.";
+    return;
+  }
+
+  comptes.push({nom:nom, email:email, motdepasse:motdepasse});
+
+  try {
+    localStorage.setItem("agriComptes", JSON.stringify(comptes));
+    sessionStorage.setItem("agriMembre", JSON.stringify({nom:nom,email:email}));
+    afficherEspace({nom:nom,email:email});
+  } catch(error) {
+    message.textContent = "Impossible d'enregistrer le compte sur cet appareil.";
+  }
+});
+
+document.getElementById("formConnexion").addEventListener("submit", function(e) {
+  e.preventDefault();
+
+  const email = document.getElementById("emailConnexion").value.trim().toLowerCase();
+  const mdp = document.getElementById("mdpConnexion").value;
+  const compte = lireComptes().find(c => c.email === email && c.motdepasse === mdp);
+
+  if (!compte) {
+    document.getElementById("messageCompte").textContent =
+      "E-mail ou mot de passe incorrect.";
+    return;
+  }
+
+  sessionStorage.setItem("agriMembre", JSON.stringify({
+    nom:compte.nom,
+    email:compte.email
+  }));
+
+  afficherEspace(compte);
+});
+
+function afficherEspace(compte) {
+  document.getElementById("inscription").classList.add("hidden");
+  document.getElementById("connexion").classList.add("hidden");
+  document.getElementById("espaceMembre").classList.remove("hidden");
+
+  document.getElementById("messageMembre").textContent =
+    "Bonjour " + compte.nom + " ! Bienvenue dans ton espace AgriHorizon.";
+
+  document.getElementById("messageCompte").textContent = "";
+}
+
+function deconnexion() {
+  sessionStorage.removeItem("agriMembre");
+  document.getElementById("espaceMembre").classList.add("hidden");
+  afficherInscription();
+}
+
+// RESTAURATION DE LA SESSION
+try {
+  const membre = JSON.parse(sessionStorage.getItem("agriMembre") || "null");
+  if (membre) afficherEspace(membre);
+} catch(error) {
+  sessionStorage.removeItem("agriMembre");
+}
+</script>
+
+</body>
+</html>
