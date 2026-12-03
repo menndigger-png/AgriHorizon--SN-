@@ -1,0 +1,204 @@
+
+<section id="meteo">
+  <div class="section-title">
+    <h2>🌦️ Météo des 14 régions du Sénégal</h2>
+    <p>Consultez la température et les conditions météorologiques.</p>
+  </div>
+  <div class="panel">
+    <label for="region">Choisir une région</label>
+    <select id="region">
+      <option value="14.7167,-17.4677">Dakar</option>
+      <option value="14.791,-16.9359">Thiès</option>
+      <option value="14.6561,-16.2347">Diourbel</option>
+      <option value="14.339,-16.411">Fatick</option>
+      <option value="14.151,-16.0726">Kaolack</option>
+      <option value="14.1059,-15.5508">Kaffrine</option>
+      <option value="15.6144,-16.2287">Louga</option>
+      <option value="16.0326,-16.4818">Saint-Louis</option>
+      <option value="15.6559,-13.2554">Matam</option>
+      <option value="13.7707,-13.6673">Tambacounda</option>
+      <option value="12.5605,-12.1747">Kédougou</option>
+      <option value="12.8939,-14.9413">Kolda</option>
+      <option value="12.7081,-15.5569">Sédhiou</option>
+      <option value="12.568,-16.2733">Ziguinchor</option>
+    </select>
+    <button class="btn btn-green" onclick="chargerMeteo()">Afficher la météo</button>
+    <div id="resultatMeteo" aria-live="polite">
+      Sélectionnez une région pour afficher sa météo.
+    </div>
+  </div>
+</section>
+
+<section id="compte">
+  <div class="section-title">
+    <h2>👤 Espace membre AgriHorizon</h2>
+    <p>Créez votre compte ou connectez-vous.</p>
+  </div>
+  <div class="panel">
+    <div id="inscription">
+      <h3>Créer un compte</h3>
+      <form id="formInscription">
+        <label>Nom et prénom</label>
+        <input id="nom" required placeholder="Votre nom complet">
+        <label>Adresse e-mail</label>
+        <input id="email" type="email" required placeholder="exemple@email.com">
+        <label>Mot de passe</label>
+        <input id="motdepasse" type="password" minlength="6" required placeholder="6 caractères minimum">
+        <button class="btn btn-green" type="submit">Créer mon compte</button>
+      </form>
+      <p>Déjà membre ? <a href="#" onclick="afficherConnexion();return false;">Se connecter</a></p>
+    </div>
+
+    <div id="connexion" class="hidden">
+      <h3>Connexion</h3>
+      <form id="formConnexion">
+        <label>Adresse e-mail</label>
+        <input id="emailConnexion" type="email" required>
+        <label>Mot de passe</label>
+        <input id="mdpConnexion" type="password" required>
+        <button class="btn btn-green" type="submit">Me connecter</button>
+      </form>
+      <p>Pas encore membre ? <a href="#" onclick="afficherInscription();return false;">Créer un compte</a></p>
+    </div>
+
+    <div id="espaceMembre" class="hidden">
+      <h3>Bienvenue sur AgriHorizon ! 🌱</h3>
+      <p id="messageMembre"></p>
+      <button class="btn" onclick="deconnexion()">Se déconnecter</button>
+    </div>
+    <p id="messageCompte" aria-live="polite"></p>
+  </div>
+</section>
+
+<script>
+const regionsSenegal = [
+  "Dakar","Thiès","Diourbel","Fatick","Kaolack","Kaffrine",
+  "Louga","Saint-Louis","Matam","Tambacounda","Kédougou",
+  "Kolda","Sédhiou","Ziguinchor"
+];
+
+function actualiserHorloge() {
+  const maintenant = new Date();
+  document.getElementById("date").textContent =
+    maintenant.toLocaleDateString("fr-FR", {
+      timeZone:"Africa/Dakar",
+      weekday:"long", day:"numeric", month:"long", year:"numeric"
+    });
+  document.getElementById("heure").textContent =
+    maintenant.toLocaleTimeString("fr-FR", {
+      timeZone:"Africa/Dakar",
+      hour:"2-digit", minute:"2-digit", second:"2-digit"
+    });
+}
+actualiserHorloge();
+setInterval(actualiserHorloge,1000);
+
+async function chargerMeteo() {
+  const resultat = document.getElementById("resultatMeteo");
+  const choix = document.getElementById("region");
+  const nomRegion = choix.options[choix.selectedIndex].text;
+  const [latitude, longitude] = choix.value.split(",");
+
+  resultat.textContent = "Chargement de la météo...";
+  try {
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code&timezone=Africa%2FDakar`;
+    const reponse = await fetch(url);
+    if (!reponse.ok) throw new Error("Service météo indisponible");
+    const donnees = await reponse.json();
+    const meteo = donnees.current;
+    const descriptions = {
+      0:"Ciel dégagé",1:"Principalement dégagé",2:"Partiellement nuageux",
+      3:"Couvert",45:"Brouillard",48:"Brouillard givrant",
+      51:"Bruine légère",53:"Bruine modérée",55:"Bruine forte",
+      61:"Pluie faible",63:"Pluie modérée",65:"Pluie forte",
+      80:"Averses faibles",81:"Averses modérées",82:"Averses fortes",
+      95:"Orage",96:"Orage avec grêle",99:"Orage intense"
+    };
+    resultat.innerHTML = `
+      <h3>🌍 ${nomRegion}</h3>
+      <p style="font-size:32px;color:#087443;font-weight:bold">
+        ${meteo.temperature_2m} °C
+      </p>
+      <p>${descriptions[meteo.weather_code] || "Conditions variables"}</p>
+      <p>Ressenti : ${meteo.apparent_temperature} °C</p>
+      <p>Humidité : ${meteo.relative_humidity_2m} %</p>
+      <p><small>Actualisé : ${meteo.time.replace("T"," ")} (heure locale)</small></p>
+    `;
+  } catch (erreur) {
+    resultat.textContent =
+      "Impossible de charger la météo. Vérifiez votre connexion Internet et réessayez.";
+  }
+}
+
+// Comptes de démonstration enregistrés sur cet appareil uniquement.
+function lireComptes() {
+  try { return JSON.parse(localStorage.getItem("agriComptes") || "[]"); }
+  catch(e) { return []; }
+}
+
+function afficherConnexion() {
+  document.getElementById("inscription").classList.add("hidden");
+  document.getElementById("connexion").classList.remove("hidden");
+  document.getElementById("messageCompte").textContent = "";
+}
+function afficherInscription() {
+  document.getElementById("connexion").classList.add("hidden");
+  document.getElementById("inscription").classList.remove("hidden");
+  document.getElementById("messageCompte").textContent = "";
+}
+
+document.getElementById("formInscription").addEventListener("submit",function(e) {
+  e.preventDefault();
+  const nom = document.getElementById("nom").value.trim();
+  const email = document.getElementById("email").value.trim().toLowerCase();
+  const motdepasse = document.getElementById("motdepasse").value;
+  const message = document.getElementById("messageCompte");
+  const comptes = lireComptes();
+
+  if (comptes.some(c => c.email === email)) {
+    message.textContent = "Cette adresse e-mail possède déjà un compte.";
+    return;
+  }
+  comptes.push({nom,email,motdepasse});
+  try {
+    localStorage.setItem("agriComptes",JSON.stringify(comptes));
+    sessionStorage.setItem("agriMembre",JSON.stringify({nom,email}));
+    afficherEspace({nom,email});
+  } catch(err) {
+    message.textContent = "Enregistrement impossible sur cet appareil.";
+  }
+});
+
+document.getElementById("formConnexion").addEventListener("submit",function(e) {
+  e.preventDefault();
+  const email = document.getElementById("emailConnexion").value.trim().toLowerCase();
+  const motdepasse = document.getElementById("mdpConnexion").value;
+  const compte = lireComptes().find(c => c.email === email && c.motdepasse === motdepasse);
+  if (!compte) {
+    document.getElementById("messageCompte").textContent =
+      "E-mail ou mot de passe incorrect.";
+    return;
+  }
+  sessionStorage.setItem("agriMembre",JSON.stringify({nom:compte.nom,email}));
+  afficherEspace(compte);
+});
+
+function afficherEspace(compte) {
+  document.getElementById("inscription").classList.add("hidden");
+  document.getElementById("connexion").classList.add("hidden");
+  document.getElementById("espaceMembre").classList.remove("hidden");
+  document.getElementById("messageMembre").textContent =
+    "Bonjour " + compte.nom + " ! Tu es connecté avec " + compte.email + ".";
+  document.getElementById("messageCompte").textContent = "";
+}
+function deconnexion() {
+  sessionStorage.removeItem("agriMembre");
+  document.getElementById("espaceMembre").classList.add("hidden");
+  afficherInscription();
+}
+try {
+  const membre = JSON.parse(sessionStorage.getItem("agriMembre") || "null");
+  if (membre) afficherEspace(membre);
+} catch(e) {}
+      </script>
+  
